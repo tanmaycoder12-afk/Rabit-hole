@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRUTH — THE END OF THE RABBIT HOLE</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,900;1,400&family=Share+Tech+Mono&display=swap');
+
+    :root {
+      --bg: #06040f;
+      --gold: #c9a84c;
+      --gold-dim: #5a4a22;
+      --white: #f0ece0;
+      --muted: #7a7060;
+      --border: #1e1a2e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Star field */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      width: 1px; height: 1px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--dur) ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.1; }
+      50% { opacity: 0.8; }
+    }
+
+    /* Main content */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 80px 40px;
+    }
+
+    /* Entry animation */
+    .entry-flash {
+      position: fixed;
+      inset: 0;
+      background: white;
+      z-index: 1000;
+      animation: flash 1.5s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes flash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* Header */
+    .truth-header {
+      text-align: center;
+      margin-bottom: 80px;
+      opacity: 0;
+      animation: riseUp 1.2s ease 1.5s forwards;
+    }
+
+    @keyframes riseUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .truth-label {
+      font-size: 11px;
+      letter-spacing: 6px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .truth-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(56px, 8vw, 96px);
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: var(--white);
+    }
+
+    .truth-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .truth-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 20px;
+      letter-spacing: 2px;
+      line-height: 2;
+    }
+
+    /* Path visualization */
+    .path {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 80px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: riseUp 1s ease 2.2s forwards;
+    }
+
+    .path-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .node-circle {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--gold);
+      background: rgba(201,168,76,0.1);
+    }
+
+    .node-label {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-align: center;
+      max-width: 60px;
+    }
+
+    .path-line {
+      width: 32px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold), var(--gold-dim));
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Lessons */
+    .lessons-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--white);
+      text-align: center;
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: riseUp 1s ease 2.8s forwards;
+    }
+
+    .lesson-card {
+      border: 1px solid var(--border);
+      padding: 36px 40px;
+      margin-bottom: 2px;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: riseUp 0.8s ease forwards;
+    }
+
+    .lesson-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--gold);
+    }
+
+    .lesson-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(201,168,76,0.05) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    .lesson-num {
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .lesson-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .lesson-source {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .lesson-expand {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Final message */
+    .final-message {
+      margin-top: 80px;
+      text-align: center;
+      border: 1px solid var(--gold-dim);
+      padding: 60px 40px;
+      position: relative;
+      opacity: 0;
+      animation: riseUp 1s ease 5.5s forwards;
+    }
+
+    .final-message::before {
+      content: '✦';
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg);
+      padding: 0 12px;
+      color: var(--gold);
+      font-size: 18px;
+    }
+
+    .final-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--white);
+      margin-bottom: 24px;
+      letter-spacing: -0.5px;
+    }
+
+    .final-body {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 2.2;
+      max-width: 560px;
+      margin: 0 auto 32px;
+    }
+
+    .final-body span { color: var(--gold); }
+
+    .certificate {
+      border: 1px solid var(--gold-dim);
+      padding: 28px;
+      margin: 32px auto;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .certificate::before,
+    .certificate::after {
+      content: '◆ ◆ ◆';
+      display: block;
+      text-align: center;
+      font-size: 10px;
+      color: var(--gold-dim);
+      letter-spacing: 6px;
+      padding: 8px 0;
+    }
+
+    .cert-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 14px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .cert-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-style: italic;
+      color: var(--white);
+      text-align: center;
+    }
+
+    .cert-desc {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 1px;
+      margin-top: 8px;
+    }
+
+    /* Share section */
+    .share {
+      margin-top: 40px;
+    }
+
+    .share p {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    .share-btn {
+      display: inline-block;
+      border: 1px solid var(--gold-dim);
+      color: var(--gold);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      padding: 12px 24px;
+      text-decoration: none;
+      letter-spacing: 2px;
+      transition: all 0.3s;
+      margin: 6px;
+    }
+
+    .share-btn:hover {
+      background: var(--gold);
+      color: var(--bg);
+      border-color: var(--gold);
+    }
+
+    /* Footer */
+    .truth-footer {
+      margin-top: 60px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      line-height: 2.5;
+      opacity: 0;
+      animation: riseUp 1s ease 6.5s forwards;
+    }
+
+    .truth-footer a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    /* Gold number badge */
+    .badge {
+      display: inline-block;
+      width: 28px; height: 28px;
+      border: 1px solid var(--gold-dim);
+      border-radius: 50%;
+      line-height: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--gold);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<div class="entry-flash"></div>
+<div class="stars" id="stars"></div>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="truth-header">
+    <div class="truth-label">The Rabbit Hole — Final Stage</div>
+    <div class="truth-title">You<br>Found <em>It.</em></div>
+    <div class="truth-sub">
+      6 doors. 6 puzzles. 6 lessons.<br>
+      most who enter here never reach this room.
+    </div>
+  </div>
+
+  <!-- Path traveled -->
+  <div class="path">
+    <div class="path-node">
+      <div class="node-circle">⌂</div>
+      <div class="node-label">THE VOID PAGE</div>
+    </div>
+    <div class="path-line"></div>
+    <div class="path-node">
+      <div class="node-circle">📡</div>
+      <div class="node-label">SIGNAL</div>
+    </div>
+    <div class="path-line"></div>
+    <div class="path-node">
+      <div class="node-circle">📁</div>
+      <div class="node-label">ARCHIVE</div>
+    </div>
+    <div class="path-line"></div>
+    <div class="path-node">
+      <div class="node-circle">◼</div>
+      <div class="node-label">THE VOID</div>
+    </div>
+    <div class="path-line"></div>
+    <div class="path-node">
+      <div class="node-circle">⟷</div>
+      <div class="node-label">MIRROR</div>
+    </div>
+    <div class="path-line"></div>
+    <div class="path-node">
+      <div class="node-circle" style="background:rgba(201,168,76,0.3);">★</div>
+      <div class="node-label" style="color:var(--gold);">TRUTH</div>
+    </div>
+  </div>
+
+  <!-- Lessons -->
+  <div class="lessons-title">The Six Lessons</div>
+
+  <div class="lesson-card" style="animation-delay: 3s">
+    <div class="lesson-num">LESSON 01 — THE BLANK PAGE</div>
+    <div class="lesson-text">"The surface is never the whole story."</div>
+    <div class="lesson-source">Found by: looking at the source code. Triggered by: curiosity, not instruction.</div>
+    <div class="lesson-expand">Most people see a blank page and assume there is nothing. They leave. The ones who dig deeper — who right-click, who inspect, who refuse to accept the obvious — they find the door. In life, the most important things are rarely on the surface.</div>
+  </div>
+
+  <div class="lesson-card" style="animation-delay: 3.3s">
+    <div class="lesson-num">LESSON 02 — THE SIGNAL</div>
+    <div class="lesson-text">"Patience decodes what speed cannot."</div>
+    <div class="lesson-source">Found by: decoding morse code letter by letter. No shortcuts exist.</div>
+    <div class="lesson-expand">The morse signal could not be rushed. Dot by dot, dash by dash — it revealed itself only to those willing to slow down. Every meaningful skill works this way. You cannot absorb depth at speed. The signal rewards the patient.</div>
+  </div>
+
+  <div class="lesson-card" style="animation-delay: 3.6s">
+    <div class="lesson-num">LESSON 03 — THE ARCHIVE</div>
+    <div class="lesson-text">"Observation is the oldest skill. Speed without attention finds nothing."</div>
+    <div class="lesson-source">Found by: reading carefully and clicking in the exact order the text described.</div>
+    <div class="lesson-expand">The document had to be read — truly read. Those who clicked randomly failed and were reset. The order was written plainly in the text. Attention to detail is not a secondary skill. It is the primary one. Everything else is built on top of it.</div>
+  </div>
+
+  <div class="lesson-card" style="animation-delay: 3.9s">
+    <div class="lesson-num">LESSON 04 — THE VOID</div>
+    <div class="lesson-text">"Stillness is not emptiness. The ones who wait — inherit the signal."</div>
+    <div class="lesson-source">Found by: sitting in complete darkness for 60 seconds without clicking anything.</div>
+    <div class="lesson-expand">A black screen. Nothing to do. Most people lasted 8 seconds before clicking, moving, escaping. You sat with discomfort until it became peace. This is the rarest skill of all — the ability to do nothing, deliberately, while everything in you says move.</div>
+  </div>
+
+  <div class="lesson-card" style="animation-delay: 4.2s">
+    <div class="lesson-num">LESSON 05 — THE MIRROR</div>
+    <div class="lesson-text">"What appears wrong may be right. What appears right may be wrong. Read accordingly."</div>
+    <div class="lesson-source">Found by: reading a mirrored world and understanding it on its own terms.</div>
+    <div class="lesson-expand">The mirror world asked you to think differently. To accept that your default perspective might not be the only one. The password was visible — but only if you accepted that in a reflected world, the rules of reading change. Flexibility of mind is a superpower.</div>
+  </div>
+
+  <div class="lesson-card" style="animation-delay: 4.5s">
+    <div class="lesson-num">LESSON 06 — THE TRUTH</div>
+    <div class="lesson-text">"The rabbit hole was never about the destination. It was always about who you became on the way down."</div>
+    <div class="lesson-source">Found by: finishing what you started.</div>
+    <div class="lesson-expand">Most people who opened the first page never reached this one. Not because the puzzles were too hard. Because they stopped. They got confused, or bored, or assumed there was nothing worth finding. You kept going. That quality — to continue when continuation is not obvious — is everything.</div>
+  </div>
+
+  <!-- Final message -->
+  <div class="final-message">
+    <div class="final-title">You made it.</div>
+    <div class="final-body">
+      The rabbit hole is not a game.<br>
+      It is a mirror of how you approach <span>everything</span>.<br><br>
+      You looked when others walked past.<br>
+      You decoded when others gave up.<br>
+      You read when others skimmed.<br>
+      You waited when others panicked.<br>
+      You adapted when others refused.<br>
+      You finished when others quit.<br><br>
+      <span>That is not nothing. That is everything.</span>
+    </div>
+
+    <div class="certificate">
+      <div class="cert-title">CERTIFICATE OF COMPLETION</div>
+      <div class="cert-name">Explorer of the Rabbit Hole</div>
+      <div class="cert-desc">
+        ALL SIX DOORS OPENED / ALL SIX LESSONS FOUND<br>
+        DEPT. OF LOST THINGS — CLEARANCE: UNLIMITED
+      </div>
+    </div>
+
+    <div class="share">
+      <p>// SEND SOMEONE DOWN THE HOLE</p>
+      <a href="index.html" class="share-btn">↺ START AGAIN</a>
+      <a href="index.html" class="share-btn" onclick="copyLink(event)">⧉ COPY LINK</a>
+    </div>
+  </div>
+
+  <div class="truth-footer">
+    THE RABBIT HOLE — A PROJECT BY TANMAY VANE<br>
+    <a href="https://projectportfoleo.netlify.app/">→ SEE MORE WORK</a><br><br>
+    "the internet lost its mystery. we brought some back."
+  </div>
+
+</div>
+
+<script>
+  // Generate stars
+  const starsContainer = document.getElementById('stars');
+  for (let i = 0; i < 150; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+    star.style.animationDelay = Math.random() * 4 + 's';
+    star.style.opacity = Math.random() * 0.5;
+    if (Math.random() > 0.8) {
+      star.style.width = '2px';
+      star.style.height = '2px';
+    }
+    starsContainer.appendChild(star);
+  }
+
+  function copyLink(e) {
+    e.preventDefault();
+    navigator.clipboard.writeText(window.location.origin + '/index.html')
+      .then(() => alert('Link copied!'))
+      .catch(() => alert('Copy this link: ' + window.location.origin + '/index.html'));
+  }
+
+  // Confetti-like gold particles on load
+  setTimeout(() => {
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.style.cssText = `
+        position: fixed;
+        width: 4px; height: 4px;
+        background: #c9a84c;
+        border-radius: 50%;
+        left: ${Math.random() * 100}%;
+        top: -10px;
+        z-index: 500;
+        pointer-events: none;
+        animation: fall ${2 + Math.random() * 3}s ease-in ${Math.random() * 2}s forwards;
+      `;
+      document.body.appendChild(p);
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes fall {
+        to { transform: translateY(110vh) rotate(${Math.random() * 360}deg); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  }, 1500);
+</script>
+</body>
+</html>

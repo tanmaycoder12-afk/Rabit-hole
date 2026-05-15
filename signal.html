@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGNAL — 47.333 MHz</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+    :root {
+      --green: #00ff41;
+      --dim: #003b10;
+      --bg: #020c02;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--green);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      padding: 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Scanline effect */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,255,65,0.015) 2px,
+        rgba(0,255,65,0.015) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* CRT flicker */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.4) 100%);
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .header {
+      border-bottom: 1px solid var(--dim);
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .station-id { font-size: 11px; color: var(--dim); line-height: 2; }
+    .freq { font-size: 28px; letter-spacing: 4px; animation: flicker 8s infinite; }
+
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96% { opacity: 0.4; }
+      97% { opacity: 1; }
+      98% { opacity: 0.2; }
+      99% { opacity: 1; }
+    }
+
+    .status { font-size: 11px; text-align: right; line-height: 2.2; }
+    .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1s infinite; margin-right: 6px; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .terminal {
+      border: 1px solid var(--dim);
+      padding: 24px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .terminal-label {
+      position: absolute;
+      top: -9px; left: 16px;
+      background: var(--bg);
+      padding: 0 8px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--dim);
+    }
+
+    .log-line {
+      font-size: 13px;
+      line-height: 2.2;
+      opacity: 0;
+      animation: appear 0.1s ease forwards;
+    }
+
+    .log-line.dim { color: var(--dim); }
+    .log-line.bright { color: #ffffff; }
+    .log-line.warn { color: #ffcc00; }
+
+    /* Morse display */
+    .morse-display {
+      border: 1px solid var(--dim);
+      padding: 32px 24px;
+      margin-bottom: 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .morse-display .terminal-label {
+      position: absolute;
+      top: -9px; left: 16px;
+      background: var(--bg);
+      padding: 0 8px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--dim);
+    }
+
+    .morse-code {
+      font-size: 22px;
+      letter-spacing: 8px;
+      line-height: 2.5;
+      color: var(--green);
+      word-break: break-all;
+    }
+
+    .morse-hint {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 16px;
+      letter-spacing: 1px;
+    }
+
+    /* Input */
+    .decode-section {
+      border: 1px solid var(--dim);
+      padding: 24px;
+      position: relative;
+    }
+
+    .decode-section .terminal-label {
+      position: absolute;
+      top: -9px; left: 16px;
+      background: var(--bg);
+      padding: 0 8px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--dim);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .prompt { color: var(--dim); font-size: 14px; }
+
+    input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--green);
+      color: var(--green);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      outline: none;
+      flex: 1;
+      padding: 4px 0;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    button {
+      background: transparent;
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      padding: 8px 16px;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: all 0.2s;
+    }
+
+    button:hover { background: var(--green); color: var(--bg); }
+
+    #result {
+      margin-top: 20px;
+      font-size: 13px;
+      line-height: 2;
+      min-height: 40px;
+    }
+
+    #result.wrong { color: #ff3333; }
+    #result.correct { color: #ffffff; }
+
+    /* Waveform animation */
+    .waveform {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin: 20px 0;
+      height: 40px;
+    }
+
+    .wave-bar {
+      width: 3px;
+      background: var(--green);
+      border-radius: 2px;
+      animation: wave 1s ease-in-out infinite;
+      opacity: 0.4;
+    }
+
+    @keyframes wave {
+      0%, 100% { height: 4px; }
+      50% { height: 36px; }
+    }
+
+    /* Numbers station flavor text */
+    .numbers {
+      font-size: 11px;
+      color: var(--dim);
+      margin-bottom: 16px;
+      letter-spacing: 3px;
+      animation: numbers 4s linear infinite;
+    }
+
+    @keyframes numbers {
+      0% { opacity: 0.3; }
+      50% { opacity: 0.8; }
+      100% { opacity: 0.3; }
+    }
+
+    @keyframes appear { to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="freq">47.333 MHz</div>
+    <div class="station-id">
+      STATION ID: UVB-47 / GHOST BAND<br>
+      LOCATION: [REDACTED]<br>
+      UPTIME: 2,847 days
+    </div>
+  </div>
+  <div class="status">
+    <div><span class="dot"></span>RECEIVING</div>
+    <div>SNR: 14.3 dB</div>
+    <div>UTC: <span id="utc"></span></div>
+  </div>
+</div>
+
+<div class="numbers" id="numbers">
+  4 7 3 1 9 2 8 4 1 7 3 9 2 1 8 4 7 3 1 9 2 8 4 1 7 3
+</div>
+
+<div class="terminal">
+  <div class="terminal-label">// TRANSMISSION LOG</div>
+  <div class="log-line dim" style="animation-delay:0.1s">[ 00:00:01 ] carrier detected on primary band</div>
+  <div class="log-line dim" style="animation-delay:0.3s">[ 00:00:04 ] signal strength: 87%</div>
+  <div class="log-line" style="animation-delay:0.6s">[ 00:00:09 ] incoming burst transmission</div>
+  <div class="log-line bright" style="animation-delay:1s">[ 00:00:11 ] MESSAGE RECEIVED — ENCODING: MORSE</div>
+  <div class="log-line warn" style="animation-delay:1.4s">[ 00:00:13 ] this signal has been broadcasting for 11 years</div>
+  <div class="log-line dim" style="animation-delay:1.8s">[ 00:00:17 ] no known sender. no known recipient.</div>
+  <div class="log-line dim" style="animation-delay:2.2s">[ 00:00:21 ] until now.</div>
+</div>
+
+<div class="waveform" id="waveform"></div>
+
+<div class="morse-display">
+  <div class="terminal-label">// INCOMING MORSE SIGNAL</div>
+  <div class="morse-code">
+    .- .-. -.-. .... .. ...- .
+  </div>
+  <div class="morse-code" style="font-size:16px;margin-top:12px;color:#005510;">
+    .... .- .-.. ..-.
+  </div>
+  <div class="morse-hint">
+    — DECODE THIS. ENTER THE WORD BELOW —<br>
+    · = dit &nbsp;&nbsp;&nbsp; — = dah &nbsp;&nbsp;&nbsp; space = letter break
+  </div>
+</div>
+
+<div class="decode-section">
+  <div class="terminal-label">// DECODE TERMINAL</div>
+  <p style="font-size:12px;color:var(--dim);margin-bottom:12px;">What does the signal say? (two words, no space)</p>
+  <div class="input-row">
+    <span class="prompt">&gt;_</span>
+    <input type="text" id="answer" placeholder="ENTER DECODED MESSAGE" maxlength="20" autocomplete="off" />
+    <button onclick="check()">TRANSMIT</button>
+  </div>
+  <div id="result"></div>
+</div>
+
+<script>
+  // UTC clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('utc').textContent =
+      now.toUTCString().split(' ')[4];
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Generate waveform bars
+  const waveform = document.getElementById('waveform');
+  for (let i = 0; i < 80; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'wave-bar';
+    bar.style.animationDelay = (Math.random() * 1) + 's';
+    bar.style.animationDuration = (0.5 + Math.random() * 1.5) + 's';
+    bar.style.opacity = (0.1 + Math.random() * 0.5).toString();
+    waveform.appendChild(bar);
+  }
+
+  // Numbers station randomizer
+  setInterval(() => {
+    const nums = Array.from({length: 26}, () => Math.floor(Math.random() * 9) + 1);
+    document.getElementById('numbers').textContent = nums.join(' ');
+  }, 3000);
+
+  // Answer check
+  // Morse: .- .-. -.-. .... .. ...- . = ARCHIVE
+  //        .... .- .-.. ..-. = HALF
+  // Answer: ARCHIVEHALF
+  function check() {
+    const val = document.getElementById('answer').value.trim().toUpperCase().replace(/\s/g,'');
+    const result = document.getElementById('result');
+
+    if (val === 'ARCHIVEHALF') {
+      result.className = 'correct';
+      result.innerHTML = `
+        [ SIGNAL MATCHED ]<br>
+        transmission origin confirmed.<br>
+        you were expected.<br><br>
+        <span style="color:#00ff41;font-size:16px;">→ proceed: <a href="archive.html" style="color:#fff;text-decoration:none;border-bottom:1px solid #fff;">archive.html</a></span><br><br>
+        <span style="color:#005510;font-size:11px;">LESSON 02: "Patience decodes what speed cannot."</span>
+      `;
+    } else if (val.length > 0) {
+      result.className = 'wrong';
+      result.innerHTML = `[ INCORRECT ] — signal rejected. try again.<br><span style="color:#550000;font-size:11px;">hint: first word = 7 letters. second word = 4 letters.</span>`;
+    }
+  }
+
+  document.getElementById('answer').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') check();
+  });
+</script>
+</body>
+</html>

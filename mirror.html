@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RORRIM — EGATS LANIF</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+    :root {
+      --bg: #f0f4ff;
+      --ink: #0a0f2e;
+      --accent: #2238cc;
+      --muted: #6674aa;
+      --border: #c8d0ee;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      padding: 40px;
+      /* EVERYTHING IS MIRRORED */
+      transform: scaleX(-1);
+    }
+
+    /* But the input and password field should NOT be mirrored back - handled in JS */
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      font-size: 28px;
+      letter-spacing: 4px;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      margin-top: 6px;
+    }
+
+    .mirror-badge {
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 6px 14px;
+    }
+
+    .section {
+      border: 1px solid var(--border);
+      padding: 28px;
+      margin-bottom: 20px;
+      background: white;
+    }
+
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    p {
+      font-size: 14px;
+      line-height: 2.4;
+      color: var(--ink);
+    }
+
+    .highlighted {
+      background: #e8edff;
+      padding: 2px 6px;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    /* The hidden message - written backwards, readable when mirror-flipped */
+    .secret-line {
+      font-size: 16px;
+      letter-spacing: 4px;
+      color: var(--ink);
+      margin: 20px 0;
+      line-height: 2;
+    }
+
+    /* Password input - counter-mirrored so it reads correctly */
+    .input-section {
+      border: 2px solid var(--ink);
+      padding: 28px;
+      margin-top: 32px;
+      background: var(--ink);
+      /* Un-mirror the input area */
+      transform: scaleX(-1);
+    }
+
+    .input-section * { color: white; }
+
+    .input-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: #8890aa;
+      margin-bottom: 16px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .prompt { color: #4466ff; font-size: 16px; }
+
+    input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #4466ff;
+      color: white;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      outline: none;
+      flex: 1;
+      padding: 6px 0;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    button {
+      background: transparent;
+      border: 1px solid #4466ff;
+      color: #4466ff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      padding: 10px 20px;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: all 0.2s;
+    }
+
+    button:hover { background: #4466ff; color: #000; }
+
+    #result {
+      margin-top: 16px;
+      font-size: 13px;
+      line-height: 2;
+      min-height: 28px;
+    }
+
+    #result.wrong { color: #ff4444; }
+    #result.correct { color: #44ff88; }
+
+    /* Lore text */
+    .lore {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 2.2;
+    }
+
+    /* Arrow pointer - mirrored */
+    .hint-arrow {
+      font-size: 20px;
+      color: var(--accent);
+      display: block;
+      margin: 12px 0;
+    }
+
+    /* Reflection line decoration */
+    .reflection {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 12px;
+      margin: 28px 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>RORRIM</h1>
+    <div class="subtitle">LEVEL 5 — STAGE FINAL</div>
+  </div>
+  <div class="mirror-badge">⟷ MIRROR ACTIVE</div>
+</header>
+
+<div class="section">
+  <div class="section-label">// NOTICE TO VISITOR</div>
+  <p class="lore">
+    You have entered the mirror layer.<br>
+    Everything here is reflected.<br>
+    What appears wrong — is right.<br>
+    What appears right — may be wrong.<br><br>
+    <span class="highlighted">The password is written here. Read carefully.</span><br>
+    Not everything that looks like noise — is noise.
+  </p>
+</div>
+
+<div class="section">
+  <div class="section-label">// TRANSMISSION LOG — MIRRORED</div>
+  <p class="lore">
+    The rabbit has gone deep now.<br>
+    Six doors. Five passed.<br>
+    One remains.<br><br>
+    The final room requires a word.<br>
+    That word is hidden in the reflection.<br>
+    Look at what the mirror shows you.
+  </p>
+
+  <div class="reflection">— REFLECTION POINT —</div>
+
+  <!-- This text reads normally because the whole page is mirrored -->
+  <!-- So to the user it appears as the mirror-correct version -->
+  <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">the password is the fifth word in this sentence and it is written: THRESHOLD</p>
+
+  <span class="hint-arrow">↓</span>
+
+  <!-- Large secret word - appears backwards to user, which is the point -->
+  <div class="secret-line">
+    D L O H S E R H T
+  </div>
+
+  <p style="font-size:11px;color:var(--muted);margin-top:12px;letter-spacing:1px;">
+    (in a mirror world, what is written forwards reads backwards. read accordingly.)
+  </p>
+</div>
+
+<div class="section">
+  <div class="section-label">// ADDITIONAL LORE</div>
+  <p class="lore">
+    The Department of Lost Things was founded in a year that no longer exists.<br>
+    Its mandate: to recover what was hidden before it was known.<br>
+    Subject Zero was never found. But Subject Zero was never lost.<br><br>
+    The signal on 47.333 MHz still transmits.<br>
+    The archive is still open.<br>
+    The void still waits for those patient enough to sit with it.<br><br>
+    And the mirror — the mirror shows you exactly who you are.<br>
+    <span class="highlighted">Someone who finishes what they start.</span>
+  </p>
+</div>
+
+<div class="input-section">
+  <div class="input-label">// ENTER PASSWORD TO PROCEED</div>
+  <div class="input-row">
+    <span class="prompt">&gt;_</span>
+    <input type="text" id="answer" placeholder="ENTER PASSWORD" maxlength="20" autocomplete="off" />
+    <button onclick="check()">UNLOCK</button>
+  </div>
+  <div id="result"></div>
+</div>
+
+<script>
+  function check() {
+    const val = document.getElementById('answer').value.trim().toUpperCase();
+    const result = document.getElementById('result');
+
+    if (val === 'THRESHOLD') {
+      result.className = 'correct';
+      result.innerHTML = `
+        [ ACCESS GRANTED ]<br>
+        you read what others called unreadable.<br>
+        final door unlocking...<br><br>
+        <a href="truth.html" style="color:#44ff88;font-size:15px;letter-spacing:2px;">→ ENTER TRUTH</a>
+      `;
+    } else if (val.length > 0) {
+      result.className = 'wrong';
+      result.innerHTML = `[ INCORRECT ] — the mirror does not lie. look again.`;
+    }
+  }
+
+  document.getElementById('answer').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') check();
+  });
+</script>
+</body>
+</html>

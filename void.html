@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> </title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: #000000;
+      overflow: hidden;
+      cursor: none;
+    }
+
+    /* The only thing visible - very faint breathing glow */
+    .breathe {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 2px; height: 2px;
+      border-radius: 50%;
+      background: #111;
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { box-shadow: 0 0 0px 0px rgba(255,255,255,0); }
+      50% { box-shadow: 0 0 40px 20px rgba(255,255,255,0.03); }
+    }
+
+    /* Warning that appears if user clicks */
+    #warning {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      color: #ff2200;
+      text-align: center;
+      line-height: 2;
+      opacity: 0;
+      letter-spacing: 2px;
+      pointer-events: none;
+    }
+
+    /* Reveal screen */
+    #reveal {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-family: 'Share Tech Mono', monospace;
+      color: white;
+      text-align: center;
+      padding: 40px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 2s ease;
+    }
+
+    #reveal.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #reveal .line {
+      opacity: 0;
+      font-size: 15px;
+      line-height: 2;
+      letter-spacing: 1px;
+      animation: none;
+    }
+
+    #reveal .line.appear {
+      animation: fadeUp 1s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #reveal .lesson {
+      font-size: 18px;
+      color: #ffffff;
+      line-height: 1.8;
+      border: 1px solid #333;
+      padding: 24px 32px;
+    }
+
+    #reveal a {
+      color: white;
+      text-decoration: none;
+      border-bottom: 1px solid white;
+      font-size: 15px;
+      letter-spacing: 3px;
+      padding-bottom: 3px;
+      transition: color 0.3s;
+    }
+
+    #reveal a:hover { color: #aaa; }
+
+    /* Timer - hidden but in source for those who inspect */
+    /* 60 seconds of stillness required */
+
+    #counter {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: #0a0a0a; /* nearly invisible */
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="breathe"></div>
+<div id="warning"></div>
+<div id="counter">.</div>
+
+<div id="reveal">
+  <div class="line" id="l1">you waited.</div>
+  <div class="line" id="l2">60 seconds in the dark.<br>most people lasted 8.</div>
+  <div class="line" id="l3">they clicked. they moved. they panicked.<br>they left.</div>
+  <div class="line" id="l4">you did nothing.<br>and in doing nothing — you did everything.</div>
+  <div class="lesson" id="l5">LESSON 04:<br>"stillness is not emptiness.<br>patience is not weakness.<br>the ones who wait — inherit the signal."</div>
+  <a href="mirror.html" id="l6">→ enter the mirror</a>
+</div>
+
+<script>
+  let timeStill = 0;
+  let interval;
+  let failed = false;
+  let complete = false;
+  const REQUIRED = 60; // seconds
+
+  function startTimer() {
+    interval = setInterval(() => {
+      if (failed || complete) return;
+      timeStill++;
+
+      // Update invisible counter
+      document.getElementById('counter').textContent =
+        Array(timeStill % 4 + 1).join('.');
+
+      if (timeStill >= REQUIRED) {
+        complete = true;
+        clearInterval(interval);
+        showReveal();
+      }
+    }, 1000);
+  }
+
+  function showReveal() {
+    const reveal = document.getElementById('reveal');
+    reveal.classList.add('show');
+
+    const lines = ['l1','l2','l3','l4','l5','l6'];
+    lines.forEach((id, i) => {
+      setTimeout(() => {
+        document.getElementById(id).classList.add('appear');
+      }, i * 1200);
+    });
+  }
+
+  // Reset timer on any click or key
+  document.addEventListener('click', handleInterrupt);
+  document.addEventListener('keydown', handleInterrupt);
+  document.addEventListener('touchstart', handleInterrupt);
+
+  function handleInterrupt() {
+    if (complete) return;
+
+    clearInterval(interval);
+    timeStill = 0;
+
+    const warning = document.getElementById('warning');
+    warning.innerHTML = 'INTERRUPTED<br>starting over';
+    warning.style.opacity = '1';
+
+    setTimeout(() => {
+      warning.style.opacity = '0';
+      startTimer();
+    }, 1500);
+  }
+
+  // Start on load
+  startTimer();
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>.</title>
+  <!-- 
+  ════════════════════════════════════════════════════════
+  YOU FOUND THE FIRST DOOR.
+  Most people never look here.
+  They see a blank page and leave.
+  You stayed. You looked deeper.
+  
+  LESSON 01: The surface is never the whole story.
+  
+  Your next step is hidden in plain sight.
+  Look at what is always there but never seen.
+  The title of this page knows the way.
+  
+  Type this into your address bar:
+  signal.html
+  ════════════════════════════════════════════════════════
+  -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: #0a0a0a;
+      overflow: hidden;
+    }
+
+    /* Nearly invisible text - requires highlighting to read */
+    .ghost {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: #111111; /* almost same as background */
+      user-select: text;
+      letter-spacing: 2px;
+    }
+
+    /* single blinking cursor center screen */
+    .cursor-blink {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 2px;
+      height: 24px;
+      background: #333;
+      animation: blink 1.2s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Invisible favicon hint - the dot in title IS the clue */
+    /* Secret: if user right clicks > view source, they see the comment */
+
+    /* Easter egg: konami code */
+    #secret {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0a0a0a;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+      font-family: 'Share Tech Mono', monospace;
+      color: #00ff41;
+      font-size: 14px;
+      text-align: center;
+      padding: 40px;
+    }
+
+    #secret.show { display: flex; }
+    #secret p { line-height: 2; opacity: 0; animation: fadeIn 0.5s ease forwards; }
+    #secret p:nth-child(2) { animation-delay: 0.5s; }
+    #secret p:nth-child(3) { animation-delay: 1s; }
+    #secret p:nth-child(4) { animation-delay: 1.5s; }
+    #secret a { color: #00ff41; animation-delay: 2s; opacity: 0; animation: fadeIn 0.5s ease 2s forwards; text-decoration: none; border-bottom: 1px solid #00ff41; }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<div class="cursor-blink"></div>
+
+<!-- Nearly invisible - only visible when text is selected -->
+<div class="ghost">look closer</div>
+
+<!-- Shown after Konami code -->
+<div id="secret">
+  <p>// KONAMI SEQUENCE ACCEPTED</p>
+  <p>You know the old codes.<br>You remember how to play.</p>
+  <p>LESSON 01:<br>"The surface is never the whole story."</p>
+  <a href="signal.html">→ Proceed to Signal</a>
+</div>
+
+<script>
+  // Konami code easter egg
+  const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let pos = 0;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === konami[pos]) {
+      pos++;
+      if (pos === konami.length) {
+        document.getElementById('secret').classList.add('show');
+        pos = 0;
+      }
+    } else {
+      pos = 0;
+    }
+  });
+
+  // If user types "look" anywhere
+  let typed = '';
+  document.addEventListener('keypress', (e) => {
+    typed += e.key;
+    if (typed.includes('look')) {
+      document.getElementById('secret').classList.add('show');
+      typed = '';
+    }
+    if (typed.length > 20) typed = typed.slice(-20);
+  });
+</script>
+</body>
+</html>

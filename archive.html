@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARCHIVE — DEPT. OF LOST THINGS</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Share+Tech+Mono&display=swap');
+
+    :root {
+      --paper: #f5f0e8;
+      --ink: #1a1209;
+      --red: #8b0000;
+      --stamp: #cc0000;
+      --aged: #c8b89a;
+      --muted: #6b5a3e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #2a2018;
+      font-family: 'Special Elite', cursive;
+      min-height: 100vh;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .folder-tab {
+      background: #c8a84b;
+      color: #1a1209;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      padding: 8px 32px;
+      text-transform: uppercase;
+      align-self: flex-start;
+      margin-left: 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .document {
+      background: var(--paper);
+      width: 100%;
+      max-width: 720px;
+      padding: 60px;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 0 60px rgba(0,0,0,0.05);
+    }
+
+    /* Aged paper texture */
+    .document::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 10% 20%, rgba(180,140,80,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 80%, rgba(180,140,80,0.1) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .doc-header {
+      text-align: center;
+      border-bottom: 3px double var(--ink);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+
+    .seal {
+      width: 70px; height: 70px;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: var(--ink);
+      position: relative;
+    }
+
+    .seal::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      border-style: dashed;
+    }
+
+    .dept-name {
+      font-size: 13px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .doc-title {
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: var(--ink);
+    }
+
+    .doc-num {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+      letter-spacing: 2px;
+    }
+
+    /* CLASSIFIED stamp */
+    .stamp {
+      position: absolute;
+      top: 48px;
+      right: 48px;
+      border: 4px solid var(--stamp);
+      color: var(--stamp);
+      font-size: 14px;
+      letter-spacing: 3px;
+      padding: 6px 12px;
+      transform: rotate(-12deg);
+      opacity: 0.85;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+
+    .section-title {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--aged);
+      padding-bottom: 6px;
+    }
+
+    .body-text {
+      font-size: 15px;
+      line-height: 2.2;
+      color: var(--ink);
+      margin-bottom: 28px;
+    }
+
+    /* Redacted blocks */
+    .redacted {
+      display: inline-block;
+      background: var(--ink);
+      color: transparent;
+      user-select: none;
+      cursor: pointer;
+      position: relative;
+      padding: 0 4px;
+      transition: background 0.3s;
+      border-radius: 1px;
+    }
+
+    .redacted.revealed {
+      background: #ffff00;
+      color: var(--ink);
+      cursor: default;
+    }
+
+    .redacted:not(.revealed):hover {
+      background: #333;
+    }
+
+    /* Click order tracking */
+    .redacted::after {
+      content: attr(data-order);
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: var(--red);
+      opacity: 0;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .redacted.active::after { opacity: 1; }
+
+    /* Case file metadata */
+    .metadata {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+    }
+
+    .meta-row { color: var(--muted); }
+    .meta-row span { color: var(--ink); }
+
+    /* Instruction box */
+    .instruction-box {
+      border: 1px dashed var(--aged);
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      background: rgba(200,184,154,0.2);
+    }
+
+    .instruction-box p {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.8;
+      letter-spacing: 0.5px;
+    }
+
+    /* Progress */
+    #progress {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: var(--red);
+      margin-top: 20px;
+      text-align: center;
+      min-height: 24px;
+      letter-spacing: 1px;
+    }
+
+    /* Success overlay */
+    #success {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 24px;
+      font-family: 'Share Tech Mono', monospace;
+      color: #00ff41;
+      text-align: center;
+      padding: 40px;
+      z-index: 999;
+    }
+
+    #success.show { display: flex; }
+    #success h2 { font-size: 24px; letter-spacing: 4px; }
+    #success p { font-size: 14px; color: rgba(255,255,255,0.7); line-height: 2; }
+    #success .lesson { color: #ffff00; font-size: 16px; line-height: 1.8; }
+    #success a { color: #00ff41; font-size: 16px; text-decoration: none; border-bottom: 1px solid #00ff41; padding-bottom: 3px; }
+
+    .handwritten {
+      font-size: 13px;
+      color: var(--red);
+      transform: rotate(-1deg);
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    .footnote {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--aged);
+      border-top: 1px solid var(--aged);
+      padding-top: 16px;
+      margin-top: 40px;
+      letter-spacing: 1px;
+      line-height: 2;
+    }
+  </style>
+</head>
+<body>
+
+<div class="folder-tab">CASE FILE — DEPT/LT/0047 — RESTRICTED</div>
+
+<div class="document">
+  <div class="stamp">Classified</div>
+
+  <div class="doc-header">
+    <div class="seal">⚖</div>
+    <div class="dept-name">Department of Lost Things</div>
+    <div class="doc-title">INCIDENT REPORT — SUBJECT ZERO</div>
+    <div class="doc-num">DOC REF: DLT-1994-003-B &nbsp;|&nbsp; CLEARANCE: LEVEL 4</div>
+  </div>
+
+  <div class="metadata">
+    <div class="meta-row">DATE FILED: <span>██████████</span></div>
+    <div class="meta-row">FILED BY: <span>Agent ███████</span></div>
+    <div class="meta-row">STATUS: <span>OPEN / UNRESOLVED</span></div>
+    <div class="meta-row">SUBJECT: <span>[SEE BELOW]</span></div>
+  </div>
+
+  <div class="instruction-box">
+    <p>
+      ⚠ SOME SECTIONS HAVE BEEN REDACTED FOR SECURITY.<br>
+      TO ACCESS FULL DOCUMENT: CLICK REDACTED SECTIONS<br>
+      IN THE CORRECT ORDER — NUMBERED [1] THROUGH [5].<br>
+      ORDER IS HIDDEN WITHIN THE TEXT ITSELF.
+    </p>
+  </div>
+
+  <div class="section-title">§ 01 — Initial Discovery</div>
+  <div class="body-text">
+    On the morning of the <span class="redacted" data-order="3" data-word="third">████████</span> incident, Agent Marlowe arrived at the location to find the door already open. The building had been <span class="redacted" data-order="1" data-word="empty">█████</span> for eleven years. No dust on the floor. No signs of forced entry. Only a single chair facing a window that overlooked <span class="redacted" data-order="4" data-word="nothing">███████</span>.
+  </div>
+
+  <div class="section-title">§ 02 — The Subject</div>
+  <div class="body-text">
+    Subject Zero was described by witnesses as <span class="redacted" data-order="2" data-word="patient">███████</span>. Never rushed. Never spoke above a whisper. Left no footprints. Left no records. The only evidence of their existence: a single handwritten note, folded seven times, containing a sequence of numbers that <span class="redacted" data-order="5" data-word="nobody">██████</span> has decoded. Until now.
+    <br><br>
+    <span class="handwritten">→ perhaps you are the one meant to find this</span>
+  </div>
+
+  <div class="section-title">§ 03 — The Note</div>
+  <div class="body-text">
+    The note read simply: <em>"The ones who rush past find nothing. The ones who stop and watch — they find everything. Observation is the oldest skill."</em>
+    <br><br>
+    Attached below: the full sequence. Classification: VOID.
+  </div>
+
+  <div id="progress">[ REDACTED SECTIONS UNLOCKED: 0 / 5 ]</div>
+
+  <div class="footnote">
+    DLT-1994-003-B / PAGE 1 OF 1 / UNAUTHORIZED REPRODUCTION PROHIBITED<br>
+    IF FOUND OUTSIDE DEPT. PREMISES — DESTROY IMMEDIATELY<br>
+    THIS DOCUMENT DOES NOT EXIST / THIS DEPARTMENT DOES NOT EXIST
+  </div>
+</div>
+
+<!-- Success screen -->
+<div id="success">
+  <h2>// DOCUMENT UNLOCKED</h2>
+  <p>You clicked in the correct order.<br>
+  You read carefully. You observed.<br>
+  Most people click randomly and give up.</p>
+  <p class="lesson">LESSON 03:<br>"Observation is the oldest skill.<br>Speed without attention finds nothing."</p>
+  <a href="void.html">→ Enter the Void</a>
+</div>
+
+<script>
+  const redacted = document.querySelectorAll('.redacted');
+  const correctOrder = [1, 2, 3, 4, 5];
+  let clickOrder = [];
+  let revealed = new Set();
+
+  redacted.forEach(el => {
+    el.addEventListener('click', () => {
+      if (el.classList.contains('revealed')) return;
+
+      const order = parseInt(el.getAttribute('data-order'));
+      const word = el.getAttribute('data-word');
+
+      el.classList.add('revealed');
+      el.textContent = word;
+      revealed.add(order);
+      clickOrder.push(order);
+
+      updateProgress();
+
+      if (revealed.size === 5) {
+        // Check if order is correct
+        setTimeout(() => {
+          const isCorrect = JSON.stringify(clickOrder) === JSON.stringify(correctOrder);
+          if (isCorrect) {
+            document.getElementById('success').classList.add('show');
+          } else {
+            document.getElementById('progress').textContent =
+              '[ ORDER INCORRECT — RELOAD AND TRY AGAIN ]';
+            document.getElementById('progress').style.color = '#cc0000';
+            // Reset after 2 seconds
+            setTimeout(() => location.reload(), 2000);
+          }
+        }, 600);
+      }
+    });
+  });
+
+  function updateProgress() {
+    document.getElementById('progress').textContent =
+      `[ REDACTED SECTIONS UNLOCKED: ${revealed.size} / 5 ]`;
+  }
+</script>
+</body>
+</html>
